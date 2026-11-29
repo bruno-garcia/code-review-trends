@@ -32,7 +32,7 @@ export default async function StatusPage() {
       </div>
 
       <section data-testid="data-collection-section">
-        <DataCollectionPanel stats={stats} />
+        <DataCollectionPanel stats={stats} nowISO={new Date().toISOString()} />
       </section>
     </div>
   );

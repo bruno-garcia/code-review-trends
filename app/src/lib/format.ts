@@ -4,7 +4,8 @@
 export function formatNumber(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return n.toLocaleString();
+  // Explicit locale so server and client render identical strings.
+  return n.toLocaleString("en-US");
 }
 
 /**

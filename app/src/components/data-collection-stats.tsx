@@ -1,18 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DataCollectionStats } from "@/lib/clickhouse";
 import { DATA_EPOCH } from "@/lib/constants";
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
-/** Generate all Monday dates from epoch to today. */
-function allExpectedWeeks(): string[] {
+/**
+ * Generate all Monday dates from epoch to `now`.
+ * `now` is passed in (not read from the clock) so server and client renders
+ * produce identical output during hydration.
+ */
+function allExpectedWeeks(now: number): string[] {
   const weeks: string[] = [];
   const d = new Date(DATA_EPOCH + "T00:00:00Z");
   // Align to first Monday on or after epoch (UTC)
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
-  const today = new Date();
+  const today = new Date(now);
   while (d <= today) {
     weeks.push(d.toISOString().split("T")[0]);
     d.setUTCDate(d.getUTCDate() + 7);
@@ -27,11 +31,11 @@ function parseUTC(dateStr: string): Date {
   return new Date(dateStr.replace(" ", "T") + "Z");
 }
 
-function relativeTime(dateStr: string | null): string {
+function relativeTime(dateStr: string | null, now: number): string {
   if (!dateStr) return "Never";
   const d = parseUTC(dateStr);
   if (isNaN(d.getTime())) return "Never";
-  const diffMs = Date.now() - d.getTime();
+  const diffMs = now - d.getTime();
   if (diffMs < 0) return "In the future";
   const mins = Math.floor(diffMs / 60_000);
   if (mins < 1) return "Just now";
@@ -64,6 +68,9 @@ function formatDateTime(dateStr: string | null): string {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    // Pin to UTC: without an explicit timeZone the server (UTC) and the
+    // browser (local zone) render different strings, causing a hydration mismatch.
+    timeZone: "UTC",
     timeZoneName: "short",
   });
 }
@@ -112,7 +119,7 @@ function ProgressBar({
       <div className="flex justify-between text-sm mb-1">
         <span className="text-theme-text-secondary">{label}</span>
         <span className="text-theme-text/80 tabular-nums">
-          {value.toLocaleString()} / {max.toLocaleString()}{" "}
+          {value.toLocaleString("en-US")} / {max.toLocaleString("en-US")}{" "}
           <span className="text-theme-muted">({pct.toFixed(1)}%)</span>
         </span>
       </div>
@@ -253,19 +260,19 @@ function EnrichmentCard({
       <div className="grid grid-cols-3 gap-3 text-center mt-2">
         <div>
           <div className="text-lg font-semibold text-emerald-400 tabular-nums">
-            {success.toLocaleString()}
+            {success.toLocaleString("en-US")}
           </div>
           <div className="text-xs text-theme-muted">Success</div>
         </div>
         <div>
           <div className="text-lg font-semibold text-red-400 tabular-nums">
-            {unreachable.toLocaleString()}
+            {unreachable.toLocaleString("en-US")}
           </div>
           <div className="text-xs text-theme-muted">Deleted / Private</div>
         </div>
         <div>
           <div className="text-lg font-semibold text-yellow-400 tabular-nums">
-            {pending.toLocaleString()}
+            {pending.toLocaleString("en-US")}
           </div>
           <div className="text-xs text-theme-muted">Pending</div>
         </div>
@@ -286,10 +293,25 @@ function EnrichmentCard({
 
 export function DataCollectionPanel({
   stats,
+  nowISO,
 }: {
   stats: DataCollectionStats;
+  /** Server render time. Used for the initial render so SSR and hydration match. */
+  nowISO: string;
 }) {
-  const expected = allExpectedWeeks();
+  // Start from the server's timestamp so the hydration render matches the
+  // (possibly ISR-cached) HTML, then switch to the live client clock.
+  const [now, setNow] = useState(() => Date.parse(nowISO));
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const initial = setTimeout(update, 0);
+    const interval = setInterval(update, 60_000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
+  }, []);
+  const expected = allExpectedWeeks(now);
   const presentSet = new Set(stats.weeks_with_data);
   const hasData = stats.weeks_with_data.length > 0 || stats.repos_total > 0;
   const [showMissing, setShowMissing] = useState(false);
@@ -345,7 +367,7 @@ export function DataCollectionPanel({
                   {formatDateTime(stats.last_import)}
                   {stats.last_import && (
                     <span className="text-theme-muted ml-2">
-                      ({relativeTime(stats.last_import)})
+                      ({relativeTime(stats.last_import, now)})
                     </span>
                   )}
                 </span>
@@ -435,7 +457,7 @@ export function DataCollectionPanel({
             pending={stats.reactions_pending}
             extraNote={
               stats.reactions_found > 0
-                ? `${stats.reactions_found.toLocaleString()} PR${stats.reactions_found !== 1 ? "s" : ""} found with bot reactions`
+                ? `${stats.reactions_found.toLocaleString("en-US")} PR${stats.reactions_found !== 1 ? "s" : ""} found with bot reactions`
                 : undefined
             }
           />
