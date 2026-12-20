@@ -110,7 +110,7 @@ jobs:
           CLICKHOUSE_DB: code_review_trends
 
   test-e2e:
-    runs-on: ubuntu-24.04 # Playwright 1.58 does not support Ubuntu 26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
       clickhouse:
