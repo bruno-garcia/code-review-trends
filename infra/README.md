@@ -14,7 +14,7 @@ Pulumi (TypeScript) infrastructure for Code Review Trends, running on GCP.
 - **Workload Identity Federation** pool + provider for keyless GitHub Actions → GCP auth
 - **Cloud Run service** for the Next.js app with custom domain mapping
 - **5 Cloud Run Jobs** for the pipeline: sync, backfill, discover, discover-bots, enrich
-- **5 Cloud Scheduler triggers** to run pipeline jobs on cron schedules
+- **5 Cloud Scheduler triggers** to run pipeline jobs on cron schedules (currently paused via `SCHEDULES_PAUSED` in `cloud-run-jobs.ts`)
 - **IAM bindings** for service accounts (Secret Manager access, BigQuery, Artifact Registry, Cloud Run admin)
 
 All resources are prefixed `crt-{env}-*` and live in their own VPC, fully isolated from other workloads in the GCP project.

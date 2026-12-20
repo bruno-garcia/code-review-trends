@@ -12,6 +12,7 @@ import { getDefaultProductIds } from "@/lib/product-filter-defaults";
 import { ProductFilterProvider } from "@/lib/product-filter";
 import { ProductFilterBar } from "@/components/product-filter-bar";
 import { SchemaBanner } from "@/components/schema-banner";
+import { DataNoticeBanner } from "@/components/data-notice-banner";
 import { MigrationGate } from "@/components/migration-gate";
 import { getSchemaStatus } from "@/lib/migrations";
 import { NavigationProgress } from "@/components/navigation-progress";
@@ -93,6 +94,7 @@ export default async function RootLayout({
             defaultProductIds={defaultProductIds}
           >
             <SchemaBanner status={schemaStatus} />
+            <DataNoticeBanner />
             <NavigationProgress />
             <nav className="border-b border-theme-border bg-theme-nav sticky top-0 z-50 overflow-x-hidden">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
