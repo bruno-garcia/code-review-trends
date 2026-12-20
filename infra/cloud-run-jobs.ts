@@ -46,6 +46,11 @@ const jobs = [
   { name: "discover-bots", args: ["discover-bots"], timeout: "1800s" },
 ];
 
+// Scheduled collection is paused in all environments: GH Archive has been
+// missing most events since March 2026 (igrigorik/gharchive.org#326).
+// Jobs can still be executed manually.
+const SCHEDULES_PAUSED = true;
+
 export function createCloudRunJobs(
   cfg: EnvironmentConfig,
   runtimeSa: gcp.serviceaccount.Account,
@@ -166,6 +171,7 @@ export function createCloudRunJobs(
         region: gcp.config.region!,
         schedule: schedule.cron,
         timeZone: "UTC",
+        paused: SCHEDULES_PAUSED,
         httpTarget: {
           uri: pulumi.interpolate`https://${gcp.config.region!}-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/${gcp.config.project}/jobs/${jobName}:run`,
           httpMethod: "POST",

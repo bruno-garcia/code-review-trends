@@ -838,10 +838,9 @@ export default async function AboutPage() {
             <p className="mt-2 text-theme-text-secondary leading-relaxed">
               <strong className="text-theme-text">Impact:</strong> All absolute
               event counts (bot and human) after May 24 are ~35% lower than
-              they should be. Because both sides are affected proportionally,
-              the <em>AI Share percentage</em> remains approximately correct —
-              ratios are preserved even when the underlying counts are
-              undercounted.
+              they should be. We can&apos;t verify that bot and human events
+              were lost at the same rate, so treat the{" "}
+              <em>AI Share percentage</em> after this date as an estimate.
             </p>
           </div>
 
@@ -873,14 +872,44 @@ export default async function AboutPage() {
               evenly distributed between bot and human activity.
             </p>
           </div>
+
+          <div data-testid="data-gap-2026">
+            <h3 className="text-lg font-medium text-theme-text">
+              March 2026 onwards — most events missing
+            </h3>
+            <p className="mt-2 text-theme-text-secondary leading-relaxed">
+              Captured events started falling in March 2026 and have not
+              stably recovered. Human reviews in our data went from about
+              216,000 in the week of February 23 to under 4,000 in the week of
+              July 27. They briefly rebounded around the start of September,
+              then fell again to about 29,000 in the week of December 7. Others
+              report the same problem in{" "}
+              <a
+                href="https://github.com/igrigorik/gharchive.org/issues/326"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                gharchive.org issue 326
+              </a>
+              .
+            </p>
+            <p className="mt-2 text-theme-text-secondary leading-relaxed">
+              <strong className="text-theme-text">Impact:</strong> Do not rely
+              on any trend after February 2026. Volumes, growth rates, and
+              rankings that use this period may reflect missing data rather
+              than real changes in usage. <em>AI Share</em> is unreliable too:
+              review comments dropped much more than reviews, so the losses are
+              not even across event types. We have stopped scheduled data
+              collection.
+            </p>
+          </div>
         </div>
 
         <p className="text-theme-muted text-sm italic">
           These gaps are inherent to GH Archive. We do not attempt to
           interpolate, estimate, or backfill the missing data — what you see
-          in the charts is exactly what GH Archive captured. If GH Archive
-          recovers to full event coverage in the future, our next pipeline
-          backfill will automatically reflect the corrected data.
+          in the charts is exactly what GH Archive captured.
         </p>
       </section>
 
