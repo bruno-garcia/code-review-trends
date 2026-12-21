@@ -2,19 +2,19 @@
 
 Tracking the adoption of AI code review bots on GitHub.
 
-**https://codereviewtrends.com**
+> [!NOTE]
+> **This project is archived.** The site was shut down in December 2026 after its data source, GH Archive, stopped capturing most GitHub events.
+>
+> - **Why, and what the data showed:** [Bye Code Review Trends](https://brunogarcia.com/posts/2026/code-review-trends/)
+> - **The full database:** [bruno-garcia/code-review-trends on Hugging Face](https://huggingface.co/datasets/bruno-garcia/code-review-trends), with every known data gap documented in its dataset card
+>
+> codereviewtrends.com now redirects to the post. The code below is kept as a reference and is no longer maintained.
 
 ## Data & Privacy
 
-Code Review Trends collects and publishes **aggregate statistics** about AI code review bot activity on public GitHub repositories.
+All data came from public sources: [GH Archive](https://www.gharchive.org/) (public GitHub events via BigQuery) and the [GitHub API](https://docs.github.com/en/rest) (public repository and pull request metadata). Activity on private repositories was never visible to the pipeline.
 
-- **Data source:** [GH Archive](https://www.gharchive.org/) (public GitHub events via BigQuery) and the [GitHub REST API](https://docs.github.com/en/rest) (public repository metadata).
-- **No private data:** Only public repositories are included. Activity on private repos is invisible to our pipeline.
-- **No personal data:** We track bot accounts (automated GitHub Apps), not human users. Human review counts are aggregated totals with no individual attribution.
-- **Enrichment metadata** (repo stars, languages, comment reactions) comes from publicly accessible GitHub API endpoints for public repositories only.
-- **Data retention:** All data is derived from public sources and can be independently verified via GH Archive BigQuery tables.
-
-For methodology details, see the [About page](https://codereviewtrends.com/about).
+The site itself showed aggregate statistics about bot activity. The [published dataset](https://huggingface.co/datasets/bruno-garcia/code-review-trends) is the complete database, so it also includes pull request authors' GitHub usernames, pull request titles and repository names. Its dataset card lists which columns identify people and how to request removal.
 
 ## Project structure
 
